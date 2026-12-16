@@ -88,5 +88,71 @@
       "size": 17789481,
       "sha1": "a9b3ca204a58f6108653192a0fe8551e64ee358f"
     }
+  },
+  "ad_tradezella.mp4": {
+    "master": {
+      "size": 2696895,
+      "sha1": "ac7e79974ec5ed902bc0aafe23274a4515065460"
+    }
+  },
+  "ba_01.mp4": {
+    "master": {
+      "size": 3237190,
+      "sha1": "5cd97829897cd353fedc09cc9d32fa3e8fa8ff8e"
+    }
+  },
+  "ba_02.mp4": {
+    "master": {
+      "size": 3395042,
+      "sha1": "b3acfa57aeda443f4e1d151e2ee0b44506fca431"
+    }
+  },
+  "ba_03.mp4": {
+    "master": {
+      "size": 8397481,
+      "sha1": "1a2180722bed2a0a7be833733b289e218c7eadf9"
+    }
+  },
+  "ba_04.mp4": {
+    "master": {
+      "size": 2471827,
+      "sha1": "5a84c96cb31b327e787e78531955637576661720"
+    }
+  },
+  "ba_05.mp4": {
+    "master": {
+      "size": 2287576,
+      "sha1": "bc3039bc11fdfabe33d6c5430169c474b039fba6"
+    }
+  },
+  "trailer_austin_tall.mp4": {
+    "master": {
+      "size": 17288442,
+      "sha1": "2e37d0760be6e6cfe5081c05c92d8291125d3b16"
+    }
+  },
+  "trailer_austin_wide.mp4": {
+    "master": {
+      "size": 18768293,
+      "sha1": "8b549f0b8690927de4f47a6cca4cbd29e6993218"
+    }
+  },
+  "trailer_cluti_tall.mp4": {
+    "master": {
+      "size": 26395885,
+      "sha1": "0fc554b8328dd8e5ce9dbdb210a585ec72b65106"
+    }
+  },
+  "trailer_cluti_wide.mp4": {
+    "master": {
+      "size": 26792458,
+      "sha1": "7ca879b37b6449dfcb82455d18ac75ba4dc311ce"
+    }
+  },
+  "vlog_01.mp4": {
+    "master": {
+      "size": 10569323,
+      "sha1": "97e0c64ca0c57bd4c9d34e262819273fccd5856d"
+    }
   }
 }

@@ -37,7 +37,10 @@ const markCurrent = args.has('--mark-current');
 const force = args.has('--force');
 
 // Masters that never need a grid preview
-const NO_PREVIEW = (name) => name.startsWith('hero') || name.startsWith('flagship');
+const NO_PREVIEW = (name) => name.startsWith('hero') || name.startsWith('flagship') || SINGLE(name);
+// Long or phone-format clips added for the sales page: one light 720p file serves as both
+// the inline player and the expanded view, which keeps the repo and Vercel bandwidth down.
+const SINGLE = (name) => /^(trailer|ba|ad|vlog)_/.test(name);
 
 for (const dir of [previewsDir, postersDir, backupDir]) mkdirSync(dir, { recursive: true });
 
@@ -86,10 +89,12 @@ for (const file of files) {
     const backup = join(backupDir, file);
     copyFileSync(master, backup);
     const audio = !isHero && hasAudio(backup);
+    const single = SINGLE(name);
     encode(backup, master, [
       '-map', '0:v:0', ...(audio ? ['-map', '0:a:0'] : []),
-      '-vf', shortSide(1080), ...X264, ...KEYFRAMES,
-      '-crf', isHero ? '26' : '24', '-maxrate', isHero ? '3M' : '3.5M', '-bufsize', isHero ? '6M' : '7M',
+      '-vf', shortSide(single ? 720 : 1080), ...X264, ...KEYFRAMES,
+      '-crf', single ? '25' : isHero ? '26' : '24',
+      '-maxrate', single ? '1.7M' : isHero ? '3M' : '3.5M', '-bufsize', single ? '3.4M' : isHero ? '6M' : '7M',
       ...(audio ? ['-c:a', 'aac', '-b:a', '128k'] : ['-an']),
     ]);
   }
