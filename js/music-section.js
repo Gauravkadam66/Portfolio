@@ -106,6 +106,9 @@ export class MusicSection {
     this.tracks.forEach(t => this.applyArt(t));
     this.bind();
     this.select(0, { keepPlaying: false });
+    // The player is always open now (no toggle).
+    this.panel.classList.add('is-always-open');
+    this.setOpen(true);
   }
 
   // Optional artwork image (data-art). Without it the card keeps its own type-led art.
@@ -122,7 +125,7 @@ export class MusicSection {
   }
 
   bind() {
-    this.toggleBtn.addEventListener('click', () => this.setOpen(!this.isOpen));
+    this.toggleBtn.addEventListener('click', () => { if (!this.panel.classList.contains('is-always-open')) this.setOpen(!this.isOpen); });
     this.openLinks.forEach(a => a.addEventListener('click', () => this.setOpen(true)));
     this.mini.addEventListener('click', () => this.audio && this.audio.pause());
 

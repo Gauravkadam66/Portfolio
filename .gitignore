@@ -27,3 +27,9 @@ media_originals/
 public/assets/cases/notes.*
 public/assets/cases/metrics.*
 public/assets/cases/balance.*
+
+# Local test data from the form and visit tracking (dev server only)
+leads.local.json
+events.local.json
+# Case-study pages are generated from content/work by vite.config.js
+case/

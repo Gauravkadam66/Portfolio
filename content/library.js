@@ -38,39 +38,65 @@ export const beforeAfter = [
   { name: 'ba_05', kind: 'VSL', title: 'Motion-graphics VSL', duration: '0:21' },
 ].map((x) => ({ ...x, src: v(x.name), poster: poster(x.name) }));
 
-export const filters = [
-  { id: 'all', label: 'All' },
-  { id: 'vsl', label: 'VSL' },
-  { id: 'youtube', label: 'YouTube' },
-  { id: 'podcast', label: 'Podcasts' },
-  { id: 'shorts', label: 'Shorts' },
-];
-
 // shape: 'wide' (16:9) or 'tall' (9:16). link: optional public page for the video.
-const item = (name, category, title, duration, extra = {}) => ({
-  name, category, title, duration,
-  shape: category === 'shorts' ? 'tall' : 'wide',
+// single: true = the clip has one light file (trailer_/ba_/ad_/vlog_), no separate preview.
+const item = (name, title, duration, extra = {}) => ({
+  name, title, duration,
+  shape: 'wide',
   preview: extra.single ? v(name) : preview(name),
   full: v(name),
   poster: poster(name),
   ...extra,
 });
 
-export const moreWork = [
-  item('flagship_01', 'youtube', 'Rareliquid: how to break into investment banking', '1:05', { link: 'https://www.youtube.com/@rareliquid/videos' }),
-  item('vsl_01', 'vsl', 'VSL 01', '1:10'),
-  item('vsl_02', 'vsl', 'VSL 02', '1:25'),
-  item('vsl_03', 'vsl', 'VSL 03', '0:55'),
-  item('vsl_04', 'vsl', 'VSL 04', '1:18'),
-  item('explainer_01', 'youtube', 'Explainer 01', '0:29'),
-  item('explainer_02', 'youtube', 'Explainer 02', '0:27'),
-  item('explainer_03', 'youtube', 'Explainer 03', '0:32'),
-  item('explainer_04', 'youtube', 'Explainer 04', '0:27'),
-  item('vlog_01', 'youtube', 'Vlog edit', '1:07', { single: true }),
-  item('podcast_01', 'podcast', 'Podcast edit 01', '1:03'),
-  item('podcast_02', 'podcast', 'Podcast edit 02', '1:23'),
-  item('ad_tradezella', 'shorts', 'SaaS ad: Black Friday', '0:25', { single: true, badge: 'Ad' }),
-  item('reel_01', 'shorts', 'Short 01', '1:42'),
-  item('reel_02', 'shorts', 'Short 02', '0:53'),
-  item('reel_03', 'shorts', 'Short 03', '1:39'),
+// THE WORK GRID (top of the page, right after the argument). The podcast trailers
+// (above) sit after the VSL group. Every video plays muted;
+// pressing "Sound on" restarts that one with sound, mutes the rest and brings it forward.
+export const workGroups = [
+  {
+    id: 'youtube',
+    label: 'Long-form YouTube',
+    line: 'Making complex ideas easy to follow without making them feel boring.',
+    feature: item('flagship_01', 'Rareliquid: how to break into investment banking', '1:05', { single: true, link: 'https://www.youtube.com/@rareliquid/videos' }),
+    items: [
+      item('explainer_01', 'Explainer', '0:29'),
+      item('explainer_02', 'Explainer', '0:27'),
+      item('explainer_03', 'Explainer', '0:32'),
+      item('explainer_04', 'Explainer', '0:27'),
+    ],
+  },
+  {
+    id: 'vsl',
+    label: 'VSL',
+    line: 'When the message matters, every second has a job.',
+    items: [
+      item('vsl_01', 'VSL', '1:10'),
+      item('vsl_02', 'VSL', '1:25'),
+      item('vsl_03', 'VSL', '0:55'),
+      item('vsl_04', 'VSL', '1:18'),
+    ],
+  },
 ];
+
+// THE VLOG: one big player of its own. Pressing play starts it from the beginning with
+// sound, and the rest of the page dims and blurs until it's paused.
+export const vlog = {
+  label: 'Vlogs',
+  heading: 'Worth watching from the first second.',
+  line: 'A day, cut down to the moments that carry it.',
+  video: item('vlog_01', 'Vlog edit', '1:07', { single: true }),
+};
+
+// THE HORIZONTAL STRIP: vertical videos that slide sideways as you scroll.
+export const shortForm = {
+  label: 'Short-form',
+  heading: 'Less time to say it. More intention behind every frame.',
+  items: [
+    item('reel_01', 'Short', '1:42', { shape: 'tall' }),
+    item('ad_tradezella', 'SaaS ad: Black Friday', '0:25', { shape: 'tall', single: true, badge: 'Ad' }),
+    item('reel_02', 'Short', '0:53', { shape: 'tall' }),
+    item('ba_01', 'Before / after: talking head to VSL', '0:31', { shape: 'tall', single: true, badge: 'Before / after' }),
+    item('reel_03', 'Short', '1:39', { shape: 'tall' }),
+    item('ba_03', 'Before / after: podcast intro', '1:21', { shape: 'tall', single: true, badge: 'Before / after' }),
+  ],
+};

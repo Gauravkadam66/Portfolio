@@ -10,7 +10,7 @@ export default {
   email: 'gauravkadamofficial37@gmail.com',
   whatsapp: '919890749952', // country code + number, digits only
   // Cal.com or Calendly link. When set, the booking section shows "Pick a time" above the form.
-  bookingUrl: 'TODO: add the Cal.com or Calendly link',
+  bookingUrl: 'https://calendly.com/kadamgourav66/30min',
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/gaurav-kadam-82a393322/' },
     { label: 'Instagram', href: 'https://www.instagram.com/gauravv.co/' },
@@ -20,9 +20,10 @@ export default {
   hero: {
     eyebrow: 'Video editor and motion designer',
     h1: 'You film it. I make it worth watching.',
-    sub: 'Monthly YouTube, shorts and VSL editing for coaches, traders and founders.',
-    // Shown only while the case study it comes from is live (work/01-faazil.js).
-    proof: { text: '247K+ views on one edit, for a channel with 118K subscribers.', asOf: 'as of December 2026', from: 'faazil' },
+    sub: 'Editing for channels, podcasts and brands that need people to keep watching.',
+    // A results line under the headline. Off for now (it named one video); the numbers
+    // live on the case-study card instead. Example: { text: '…', asOf: '…', from: 'faazil' }
+    proof: null,
     video: '/assets/videos/hero_bg.mp4',
     poster: '/assets/videos/posters/hero_bg.jpg',
     primary: 'Book a call',
@@ -46,25 +47,29 @@ export default {
   ],
 
   offer: {
-    heading: 'Monthly editing, one person, start to finish.',
+    heading: 'Monthly editing. Direct, no middleman.',
     includes: [
       'Long-form YouTube edits',
       'Short-form cuts for Reels, Shorts and TikTok',
       'Motion graphics built for your brand',
       'Sound design and captions',
-      'One person from first call to final export',
+      'A direct line to your editor: no account managers, no hand-offs'
     ],
     alsoAvailable: 'VSLs and podcast trailers are also available as single projects.',
     price: 'It depends on volume and how much motion design you need. You get a fixed quote after the call.',
   },
 
   who: {
-    photo: '/assets/photos/about-main.jpg',
-    alt: 'Gaurav at his desk at night, headphones on, a motion-design timeline open on the monitor',
+    // The three-photo gallery: first one starts in focus.
+    photos: [
+      { src: '/assets/photos/about-main.jpg', alt: 'Gaurav at his desk at night, headphones on, a motion-design timeline open on the monitor', caption: 'Most of the job happens here, usually after dark.', focus: '50% 70%' },
+      { src: '/assets/photos/about-02.jpg', alt: 'Gaurav’s desk: an edit in progress on the main monitor, posters on the wall above', caption: 'Behind the final frame.', focus: '30% 55%' },
+      { src: '/assets/photos/about-03.jpg', alt: 'Gaurav in a headset on a video call with his team, a laptop open beside the monitor', caption: 'Not all of it is solo. Some of it is a lot of faces on one screen.', focus: '22% 45%' },
+    ],
     lines: [
       'I’m Gaurav, a video editor and motion designer based in Nagpur, India.',
       'I edit long-form YouTube, VSLs, podcast trailers and short-form, and I design the motion graphics myself.',
-      'You deal with me directly, from the first call to the final export.',
+      'You talk to the person editing your videos. No agency layer, no middleman.',
     ],
   },
 
@@ -76,7 +81,7 @@ export default {
       'I tell you what I’d change in it and why.',
       'If it’s a fit, you get a fixed quote after the call. If not, you keep the notes.',
     ],
-    needs: ['YouTube', 'Shorts', 'VSL', 'Podcast', 'Ads'],
+    needs: ['YouTube videos', 'Short-form', 'VSL', 'Podcast trailers', 'Ads', 'Other'],
     volumes: ['1–2', '3–5', '6–10', '10+', 'Not sure yet'],
     // A budget question filters calls without putting a price on the page.
     budgets: ['Under $500', '$500 – $1,500', '$1,500 – $3,000', '$3,000+', 'Not sure yet'],

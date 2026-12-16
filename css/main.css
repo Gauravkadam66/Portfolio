@@ -2745,3 +2745,37 @@ button {
     opacity 450ms ease,
     visibility 0s linear 450ms;
 }
+
+/* --------------------------------------------------------------------------
+   About page, Dec 2026: the music player is always open, sits closer to the
+   text above it, and has room below so the contact divider doesn't touch it.
+   -------------------------------------------------------------------------- */
+.about-section { padding-bottom: var(--space-64); }
+.music-section { padding-top: 0; padding-bottom: var(--space-128); }
+.music-panel.is-always-open .music-toggle { cursor: default; pointer-events: none; }
+.music-panel.is-always-open .music-toggle:hover { background-color: transparent; }
+.music-panel.is-always-open .music-cue,
+.music-panel.is-always-open .music-mini-pause { display: none; }
+.music-panel.is-always-open .music-body { transition: none; }
+
+/* --------------------------------------------------------------------------
+   belt motion: the photo leaving one edge slides off-stage, then re-enters from the other
+   -------------------------------------------------------------------------- */
+.pf-stage[data-count] { overflow: hidden; }
+.pf-stage[data-count] .pf-panel.is-out-left { left: calc(-1 * var(--side) - var(--gap)); width: var(--side); }
+.pf-stage[data-count] .pf-panel.is-out-right { left: calc(100% + var(--gap)); width: var(--side); }
+.pf-stage[data-count] .pf-panel.is-belt-out { transition: left .38s cubic-bezier(.3, .5, .6, 1), width .38s cubic-bezier(.3, .5, .6, 1); }
+.pf-stage[data-count] .pf-panel.is-belt-in { transition: left .6s cubic-bezier(.2, .75, .3, 1), width .6s cubic-bezier(.2, .75, .3, 1); }
+.pf-stage[data-count] .pf-panel.is-belt-jump, .pf-stage[data-count] .pf-panel.is-belt-jump img { transition: none !important; }
+/* a small zoom on the photo in focus when you hover it */
+.pf-stage[data-count] .pf-panel[data-slot="active"] img { transition: filter .7s ease, transform .9s var(--ease-editorial); }
+.pf-stage[data-count] .pf-panel[data-slot="active"]:hover img { transform: scale(1.045); }
+/* responsive.css switches every transition off for reduced motion; the photo row keeps its
+   motion (same as on the home page), so a photo never jumps across the stage */
+@media (prefers-reduced-motion: reduce) {
+  .pf-stage[data-count] .pf-panel { transition-duration: .9s !important; }
+  .pf-stage[data-count] .pf-panel img { transition-duration: .7s !important; }
+  .pf-stage[data-count] .pf-panel.is-belt-out { transition-duration: .38s !important; }
+  .pf-stage[data-count] .pf-panel.is-belt-in { transition-duration: .6s !important; }
+  .pf-stage[data-count] .pf-panel.is-belt-jump, .pf-stage[data-count] .pf-panel.is-belt-jump img { transition-duration: 0s !important; }
+}

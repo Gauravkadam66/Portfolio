@@ -1,7 +1,8 @@
 /**
  * PHOTO FOCUS — GAURAV PORTFOLIO
  * Three photographs: one sharp in the centre, two blurred and cropped either side.
- * Selecting a side photo rotates it into focus (click / tap / swipe / ← →).
+ * Selecting a side photo rotates it into focus (click / tap / swipe / ← →). The row moves
+ * like a belt: a photo leaving one edge re-enters from the other.
  *
  * Each panel gets a slot — "prev" | "active" | "next" — and CSS transitions do the
  * motion (position, width, blur, brightness). No animation library.
@@ -68,18 +69,30 @@ export class PhotoFocus {
     const target = (i + n) % n;
     if (target === this.active) return;
 
-    // A panel jumping from one side to the other passes behind the centre photo:
-    // fade it through the move so it never visibly streaks across.
+    // Continuous belt: everything slides the same way. The photo that leaves one edge keeps
+    // going off-stage, then comes in from the other edge (it never passes behind the centre).
     const before = this.panels.map((_, k) => this.slotOf(k));
     this.active = target;
     const after = this.panels.map((_, k) => this.slotOf(k));
     this.panels.forEach((panel, k) => {
-      const crosses = (before[k] === 'prev' && after[k] === 'next') || (before[k] === 'next' && after[k] === 'prev');
-      if (crosses && !reducedMotion()) {
-        panel.classList.add('is-crossing');
-        clearTimeout(panel._crossTimer);
-        panel._crossTimer = setTimeout(() => panel.classList.remove('is-crossing'), 650);
-      }
+      const toLeft = before[k] === 'prev' && after[k] === 'next';   // belt moves left
+      const toRight = before[k] === 'next' && after[k] === 'prev';  // belt moves right
+      if (!toLeft && !toRight) return;
+      const out = toLeft ? 'is-out-left' : 'is-out-right';
+      const back = toLeft ? 'is-out-right' : 'is-out-left';
+      clearTimeout(panel._beltTimer);
+      panel.classList.remove('is-out-left', 'is-out-right', 'is-belt-jump', 'is-belt-in');
+      panel.classList.add('is-belt-out', out);
+      panel._beltTimer = setTimeout(() => {
+        // jump to the far side without animating, then slide into the new slot
+        panel.classList.add('is-belt-jump');
+        panel.classList.remove('is-belt-out', out);
+        panel.classList.add(back);
+        void panel.offsetWidth;
+        panel.classList.remove('is-belt-jump', back);
+        panel.classList.add('is-belt-in');
+        panel._beltTimer = setTimeout(() => panel.classList.remove('is-belt-in'), 620);
+      }, 380);
     });
     this.render(true);
   }

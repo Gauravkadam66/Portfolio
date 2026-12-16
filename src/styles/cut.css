@@ -1,0 +1,50 @@
+/* ==========================================================================
+   THE CUT — loading screen + page transition.
+   Seven columns, each a coloured strip with a dark strip on top. Opening: the dark strip
+   pulls away first, then the colour, alternating up and down from the centre out, so the
+   page is revealed through a flicker of colour. Leaving a page plays it in reverse.
+   First visit only: a "rendering" counter while the opening videos load.
+   ========================================================================== */
+.cut { display: none; }
+.js .cut { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+.cut__bars { position: absolute; inset: 0; display: flex; }
+.cut__bars i { position: relative; flex: 1; background: var(--c); transform-origin: 50% 0; }
+.cut__bars i:nth-child(even) { transform-origin: 50% 100%; }
+.cut__bars b { position: absolute; z-index: 1; inset: 0 -1px; background: #050812; transform-origin: inherit; }
+.cut__bars i:nth-child(1) { --c: #a9baff; --o: 3; }
+.cut__bars i:nth-child(2) { --c: #1f49d8; --o: 2; }
+.cut__bars i:nth-child(3) { --c: #e4e8fd; --o: 1; }
+.cut__bars i:nth-child(4) { --c: #8ea2f5; --o: 0; }
+.cut__bars i:nth-child(5) { --c: #f3ebdd; --o: 1; }
+.cut__bars i:nth-child(6) { --c: #c8361d; --o: 2; }
+.cut__bars i:nth-child(7) { --c: #a9baff; --o: 3; }
+
+/* open: dark strip first, colour after it, centre column first */
+.cut.is-open .cut__bars b { transform: scaleY(0); transition: transform .55s cubic-bezier(.7, 0, .2, 1) calc(var(--o) * 60ms); }
+.cut.is-open .cut__bars i { transform: scaleY(0); transition: transform .7s cubic-bezier(.7, 0, .2, 1) calc(var(--o) * 60ms + 170ms); }
+/* shut (leaving): colour comes in first, the dark strip covers it */
+.cut.is-shut .cut__bars i { transform: scaleY(1); transition: transform .5s cubic-bezier(.7, 0, .2, 1) calc((3 - var(--o)) * 50ms); }
+.cut.is-shut .cut__bars b { transform: scaleY(1); transition: transform .45s cubic-bezier(.7, 0, .2, 1) calc((3 - var(--o)) * 50ms + 220ms); }
+/* a solid backing while fully covered, so no hairline seams show between columns */
+.js .cut { background: #050812; }
+.js .cut.is-open { background: transparent; }
+.js .cut.is-shut { transition: background-color 0s .82s; }
+.cut.is-open, .cut.is-open * { pointer-events: none; }
+.cut.is-shut { pointer-events: auto; }
+
+/* if scripts never start, don't keep the page covered */
+.js .cut:not(.is-open):not(.is-shut) { animation: cut-failsafe .01s 9s forwards; }
+@keyframes cut-failsafe { to { visibility: hidden; } }
+
+/* loader (first visit only) */
+.cut__load { position: absolute; z-index: 2; left: 50%; top: 50%; width: min(420px, 80vw); transform: translate(-50%, -50%); display: none; color: #f2f3f5; font: 500 12px/1.4 "DM Mono", Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.cut-first .cut__load { display: block; }
+.cut.is-open .cut__load { opacity: 0; transform: translate(-50%, calc(-50% - 16px)); transition: opacity .3s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+.cut__name { margin: 0 0 18px; font: 700 clamp(28px, 4vw, 44px)/1 Inter, system-ui, sans-serif; letter-spacing: -.045em; text-transform: none; color: #f2f3f5; }
+.cut__track { position: relative; height: 26px; display: flex; gap: 3px; }
+.cut__track span { flex: 1; border-radius: 2px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.cut__track span::after { content: ""; display: block; height: 100%; background: var(--c, #a9baff); transform: scaleX(var(--f, 0)); transform-origin: left; transition: transform .25s; }
+.cut__track span:nth-child(2) { --c: #8ea2f5; } .cut__track span:nth-child(3) { --c: #e4e8fd; } .cut__track span:nth-child(4) { --c: #1f49d8; } .cut__track span:nth-child(5) { --c: #c2ceff; }
+.cut__track::after { content: ""; position: absolute; top: -6px; bottom: -6px; left: calc(var(--p, 0) * 100%); width: 2px; background: #a9baff; box-shadow: 0 0 10px #a9baff; transition: left .25s; }
+.cut__meta { display: flex; justify-content: space-between; margin-top: 12px; color: #a3a9b5; }
+.cut__meta [data-cut-pct] { color: #f2f3f5; font-variant-numeric: tabular-nums; }

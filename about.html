@@ -7,17 +7,22 @@
   <meta name="description" content="Gaurav Kadam, video editor and motion designer in Nagpur, India. The person behind the edits, plus the music and the rest.">
 
   <!-- Reveal effects only hide content when JS is running to reveal it again -->
-  <script>document.documentElement.classList.add('js');</script>
+  <script>(function(d){d.classList.add('js');try{if(!sessionStorage.getItem('gk-seen'))d.classList.add('cut-first')}catch(e){}})(document.documentElement);</script>
 
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="./css/design-tokens.css">
   <link rel="stylesheet" href="./css/main.css">
   <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="/src/styles/cut.css">
 
   <!-- Favicon SVG -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23050812'/><text y='68' x='50' text-anchor='middle' font-size='60' font-family='sans-serif' font-weight='bold' fill='%23F2F3F5'>G</text></svg>">
 </head>
 <body>
+  <div class="cut" data-cut aria-hidden="true">
+    <div class="cut__bars"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="cut__load"><p class="cut__name">Gaurav Kadam</p><div class="cut__track"><span></span><span></span><span></span><span></span><span></span></div><p class="cut__meta"><span>Rendering the edit</span><span data-cut-pct>00%</span></p></div>
+  </div>
 
   <!-- Cinematic Atmospheric Background Architecture -->
   <div class="cinematic-backdrop" id="cinematic-backdrop" aria-hidden="true">
