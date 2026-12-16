@@ -57,7 +57,7 @@ export const workGroups = [
     id: 'youtube',
     label: 'Long-form YouTube',
     line: 'Making complex ideas easy to follow without making them feel boring.',
-    feature: item('flagship_01', 'Rareliquid: how to break into investment banking', '1:05', { single: true, link: 'https://www.youtube.com/@rareliquid/videos' }),
+    feature: item('flagship_01', 'Rareliquid: how to break into investment banking', '1:05', { link: 'https://www.youtube.com/@rareliquid/videos' }),
     items: [
       item('explainer_01', 'Explainer', '0:29'),
       item('explainer_02', 'Explainer', '0:27'),

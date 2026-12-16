@@ -152,8 +152,8 @@ export function renderHome({ site, faq, testimonials, work, library, dev }) {
         <path class="arg__raw" pathLength="1" d="M0 60 C120 62 240 66 330 76 C400 86 440 160 480 250" />
         <path class="arg__raw arg__raw--rest" pathLength="1" d="M480 250 C520 318 620 326 1000 330" />
         <path class="arg__cut" pathLength="1" d="M480 250 C520 160 570 112 640 100 C760 88 880 86 1000 84" />
-        <circle class="arg__node" cx="480" cy="250" r="7" />
       </svg>
+      <span class="arg__dot" data-arg-node></span>
       <p class="arg__y label"><span style="top:15%">100%</span><span style="top:52.5%">50%</span><span style="top:90%">0%</span></p>
       <p class="arg__x label">${['0:00', '0:05', '0:10', '0:15', '0:20', '0:25', '0:30'].map((x, i) => `<span style="left:${(i / 6) * 100}%"${x === '0:10' ? ' class="is-key"' : ''}>${x}</span>`).join('')}</p>
       <p class="arg__axis label">Audience retention</p>
@@ -278,7 +278,7 @@ export function renderHome({ site, faq, testimonials, work, library, dev }) {
   /* CASE STUDY CARDS (each opens its own page) */
   const caseCards = cases.map((c, i) => `
     <a class="ccard ccard--${c.theme || c.id} fade" href="${caseUrl(c)}">
-      <span class="ccard__media">${c.card?.clip ? `<video src="${c.card.clip}"${c.card.poster ? ` poster="${c.card.poster}"` : ""} muted loop playsinline autoplay preload="auto" data-loop></video>` : c.card?.slides ? `<span class="ccard__slides">${c.card.slides.map((x, k) => `<img src="${x}" alt="" loading="lazy" style="--k:${k};--n:${c.card.slides.length}">`).join('')}</span>` : c.card?.image ? `<img src="${c.card.image}" alt="" loading="lazy">` : ''}${c.card?.bars ? `<span class="ccard__bars">${c.card.bars.map((b) => `<i class="k-${b[0]}" style="--w:${b[1]}"></i>`).join('')}</span>` : ''}</span>
+      <span class="ccard__media">${c.card?.clip ? `<video src="${c.card.clip}"${c.card.poster ? ` poster="${c.card.poster}"` : ""} muted loop playsinline preload="metadata" data-loop></video>` : c.card?.slides ? `<span class="ccard__slides">${c.card.slides.map((x, k) => `<img src="${x}" alt="" loading="lazy" style="--k:${k};--n:${c.card.slides.length}">`).join('')}</span>` : c.card?.image ? `<img src="${c.card.image}" alt="" loading="lazy">` : ''}${c.card?.bars ? `<span class="ccard__bars">${c.card.bars.map((b) => `<i class="k-${b[0]}" style="--w:${b[1]}"></i>`).join('')}</span>` : ''}</span>
       <span class="ccard__body">
         <span class="label">Case study ${String(i + 1).padStart(2, '0')} · ${esc(c.type)}${c.status !== 'live' ? ' · DRAFT' : ''}</span>
         <span class="ccard__title">${esc(isTodo(c.title) ? 'Untitled draft' : c.title)}</span>
@@ -345,7 +345,7 @@ export function renderHome({ site, faq, testimonials, work, library, dev }) {
     <div class="who">
       <div><p class="eyebrow">Who you work with</p><h2 class="h2" id="who-title">${esc(site.name)}</h2></div>
       <div>${w.lines.map((l) => `<p class="who__line">${esc(l)}</p>`).join('')}
-        <p class="who__more"><a class="link" href="/about">More about me, the music and the rest →</a></p></div>
+        <p class="who__more"><a class="btn btn--more" href="/about"><span>More about me, the music and the rest</span><i class="btn--more__arr" aria-hidden="true">→</i></a></p></div>
     </div>
     <div class="photo-focus" data-photo-focus role="region" aria-roledescription="carousel" aria-label="Photographs of Gaurav at work">
       <div class="pf-stage" data-pf-stage>
@@ -353,7 +353,6 @@ export function renderHome({ site, faq, testimonials, work, library, dev }) {
       </div>
       <div class="pf-footer">
         <p class="pf-caption" data-pf-caption aria-live="polite"></p>
-        <p class="pf-meta"><span class="pf-hint">Select a photo to bring it into focus</span> <span class="pf-count" data-pf-count></span></p>
       </div>
     </div>
   </div>
@@ -452,10 +451,13 @@ export function renderCase({ site, work, id, dev }) {
   const n2 = (k) => String(k + 1).padStart(2, '0');
   const nextBlock = cases.length > 1 ? `
 <section class="cdiv" aria-label="Next case study">
-  <div class="cdiv__cut" aria-hidden="true">
-    <span class="cdiv__clip cdiv__clip--this ccard--${c.theme || c.id}"><b>${n2(i)}</b> End of this case</span>
-    <span class="cdiv__blade"><i></i></span>
-    <span class="cdiv__clip cdiv__clip--next ccard--${next.theme || next.id}"><b>${n2((i + 1) % cases.length)}</b> Up next</span>
+  <div class="cdiv__cut">
+    <span class="cdiv__clip cdiv__clip--this ccard--${c.theme || c.id}" aria-hidden="true"><b>${n2(i)}</b> End of this case</span>
+    <span class="cdiv__blade" aria-hidden="true"><i></i></span>
+    <a class="cdiv__clip cdiv__clip--next ccard--${next.theme || next.id}" href="${caseUrl(next)}" aria-label="Up next: ${esc(isTodo(next.title) ? 'the next case study' : next.title)}">
+      <span class="cdiv__go" aria-hidden="true">Open ${esc(isTodo(next.title) ? 'the next case' : next.title)} <span>→</span></span>
+      <b>${n2((i + 1) % cases.length)}</b> Up next
+    </a>
   </div>
   <a class="cnext ccard--${next.theme || next.id}" href="${caseUrl(next)}">
     <span class="wrap cnext__inner">
@@ -532,7 +534,7 @@ function switcherBody(c, { t, dev }) {
     <h3 class="h3 kit__mixh">Motion from the kit</h3>
     ${c.loopsCleared ? '' : '<p class="todo">These three loops are hidden in production until the client work is cleared (loopsCleared in 02-modular-ads.js)</p>'}
     <div class="kit__loops" data-loops tabindex="0" role="group" aria-label="Motion graphics from the kit">
-      ${c.loops.map((l) => `<figure><video src="${l.src}" poster="${l.poster}" muted playsinline loop autoplay preload="metadata"></video><figcaption>${esc(l.caption)}</figcaption></figure>`).join('')}
+      ${c.loops.map((l) => `<figure><video src="${l.src}" poster="${l.poster}" muted playsinline loop preload="metadata"></video><figcaption>${esc(l.caption)}</figcaption></figure>`).join('')}
     </div>` : '';
   const ads = (c.adsCleared || dev) ? (c.ads || []).filter((a) => !isTodo(a.src)) : [];
   const adsBlock = ads.length ? `

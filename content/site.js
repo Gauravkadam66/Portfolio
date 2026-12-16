@@ -36,7 +36,7 @@ export default {
     { text: 'Your idea is good.' },
     { text: 'Your footage is fine.' },
     { text: 'People still leave in {clip} ten seconds.', clip: '/assets/clips/argument_clip.mp4', poster: '/assets/clips/argument_clip.jpg' },
-    { text: 'That part is my job.' },
+    { text: 'That’s where I come in.' },
   ],
 
   steps: [
@@ -69,7 +69,7 @@ export default {
     lines: [
       'I’m Gaurav, a video editor and motion designer based in Nagpur, India.',
       'I edit long-form YouTube, VSLs, podcast trailers and short-form, and I design the motion graphics myself.',
-      'You talk to the person editing your videos. No agency layer, no middleman.',
+      'Before I cut anything, I watch it the way your viewer will, and fix every moment where I’d stop watching.',
     ],
   },
 

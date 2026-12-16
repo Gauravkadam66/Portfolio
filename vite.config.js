@@ -43,7 +43,6 @@ const caseStub = (id) => `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Case study · Gaurav Kadam</title>
   <meta name="theme-color" content="#050812">
-  <meta property="og:image" content="https://workwithgaurav.vercel.app/assets/og.jpg">
   <script>(function(d){d.classList.add('js');try{if(!sessionStorage.getItem('gk-seen'))d.classList.add('cut-first')}catch(e){}})(document.documentElement);</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,6 +103,7 @@ function salesPage() {
     // they sit in public/: a case marks them with adsCleared: false.
     async closeBundle() {
       if (dev) return;
+      writeSeoFiles(caseIds());
       const { work } = await loadAll();
       for (const c of work) {
         if (c.adsCleared || !c.ads) continue;
@@ -119,7 +119,14 @@ function salesPage() {
     },
     transformIndexHtml: {
       order: 'pre',
-      async handler(html) {
+      async handler(html, ctx) {
+        html = await renderPage(html);
+        return seoHead(html, ctx, await loadAll());
+      },
+    },
+  };
+  async function renderPage(html) {
+    {
         // Vercel Web Analytics (page views and visitors, in the Vercel dashboard): live site only
         if (!dev && !html.includes('/_vercel/insights/')) html = html.replace('</head>', '  <script defer src="/_vercel/insights/script.js"></script>\n</head>');
         const home = html.includes('<!--sales-page-->');
@@ -133,9 +140,78 @@ function salesPage() {
         return html
           .replace(/<title>[^<]*<\/title>/, `<title>${render.esc(title)}</title>\n  <meta name="description" content="${render.esc(c?.oneLiner || '')}">`)
           .replace(caseMatch[0], render.renderCase({ site, work, id, dev }));
-      },
-    },
-  };
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- SEO */
+// The site's address. Search engines and link previews are told this is the one real copy of
+// every page (the vercel.app address shows the same pages).
+export const SITE_URL = 'https://www.workwithgaurav.in';
+const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const pagePath = (ctx) => {
+  const p = (ctx?.path || '/').replace(/index\.html$/, '').replace(/\.html$/, '');
+  return p === '' ? '/' : p;
+};
+function seoHead(html, ctx, { site }) {
+  if (html.includes('rel="canonical"')) return html;
+  const path = pagePath(ctx);
+  const url = SITE_URL + path;
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1] || site.name;
+  const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] || '';
+  const image = `${SITE_URL}/assets/og.jpg`;
+  const tags = [
+    `<link rel="canonical" href="${url}">`,
+    '<meta name="robots" content="index, follow, max-image-preview:large">',
+    '<meta name="author" content="Gaurav Kadam">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="Work with Gaurav">',
+    '<meta property="og:locale" content="en_IN">',
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${desc}">`,
+    `<meta property="og:image" content="${image}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${title}">`,
+    `<meta name="twitter:description" content="${desc}">`,
+    `<meta name="twitter:image" content="${image}">`,
+  ];
+  // Who this is, for search engines: the person, their profiles (so a search for the LinkedIn
+  // name finds this site) and what the business does. Home page only.
+  if (path === '/') {
+    const person = {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#gaurav`,
+      name: site.name,
+      alternateName: ['Work with Gaurav', 'workwithgaurav'],
+      url: `${SITE_URL}/`,
+      image: `${SITE_URL}/assets/photos/about-main.jpg`,
+      jobTitle: site.role,
+      description: desc,
+      address: { '@type': 'PostalAddress', addressLocality: 'Nagpur', addressRegion: 'Maharashtra', addressCountry: 'IN' },
+      knowsAbout: ['Video editing', 'Motion design', 'YouTube editing', 'VSL editing', 'Podcast trailers', 'Short-form video'],
+      sameAs: site.socials.map((s) => s.href),
+    };
+    const ld = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        person,
+        { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: 'Work with Gaurav', alternateName: ['Gaurav Kadam', 'workwithgaurav.in'], publisher: { '@id': `${SITE_URL}/#gaurav` }, inLanguage: 'en' },
+        { '@type': 'ProfessionalService', '@id': `${SITE_URL}/#service`, name: 'Work with Gaurav: video editing and motion design', url: `${SITE_URL}/`, image: `${SITE_URL}/assets/og.jpg`, founder: { '@id': `${SITE_URL}/#gaurav` }, areaServed: 'Worldwide', address: person.address, serviceType: ['YouTube video editing', 'VSL editing', 'Podcast trailer editing', 'Short-form editing', 'Motion graphics'] },
+      ],
+    };
+    tags.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
+  }
+  return html.replace('</head>', `  ${tags.join('\n  ')}\n</head>`);
+}
+
+// sitemap.xml and robots.txt for search engines, written into dist at build time
+function writeSeoFiles(ids) {
+  const day = new Date().toISOString().slice(0, 10);
+  const paths = ['/', '/about', ...ids.map((id) => `/case/${id}`)];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${day}</lastmod><priority>${p === '/' ? '1.0' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n`;
+  writeFileSync(resolve(root, 'dist/sitemap.xml'), xml);
+  writeFileSync(resolve(root, 'dist/robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 }
 
 export default defineConfig({

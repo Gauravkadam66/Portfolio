@@ -89,15 +89,27 @@ function initPlayer(el) {
   return p;
 }
 
-// Autoplay players play muted whenever they're on screen, and pause when they leave.
+// Loading in two stages, so the video you're looking at gets the bandwidth:
+// 1. warmIO: a player that's about to scroll in fetches only its first frames (preload=metadata),
+//    so it can start the moment it arrives.
+// 2. autoIO: a player plays (and downloads properly) only while it's actually on screen, and
+//    pauses when it leaves. Off-screen players no longer download in the background.
+const warmIO = new IntersectionObserver((entries) => {
+  entries.forEach(({ target, isIntersecting }) => {
+    const v = target._p?.video; if (!v || !isIntersecting) return;
+    if (v.preload === 'none') v.preload = 'metadata';
+    ensureSrc(v);
+    warmIO.unobserve(target);
+  });
+}, { rootMargin: '700px 500px' });
 const autoIO = new IntersectionObserver((entries) => {
   entries.forEach(({ target, isIntersecting }) => {
     const p = target._p; if (!p) return;
     p.visible = isIntersecting;
-    if (isIntersecting && !p.userPaused) p.play();
+    if (isIntersecting && !p.userPaused) { p.video.preload = 'auto'; p.play(); }
     else if (!isIntersecting) { p.video.pause(); if (audioOwner === p) { p.video.muted = true; p.setSoundUi(false); clearAudioFocus(); audioOwner = null; } }
   });
-}, { threshold: 0.05, rootMargin: '500px 400px' }); // start a little before they scroll in, so they never stall
+}, { threshold: 0.05, rootMargin: '80px 60px' });
 
 /* ================================================================ LIGHTBOX */
 const lb = $('[data-lightbox]');
@@ -182,12 +194,15 @@ function initHero() {
 
 /* ================================================================ ARGUMENT */
 // Desktop: pinned, one line at a time. Behind it, an audience-retention line draws itself:
-// steady for the idea and the footage, falling at "ten seconds", and the edit's line
-// climbing back for "That part is my job". The labelled timeline at the bottom shows where you are.
+// a dot rides the line and the line draws itself behind it: steady for the idea and the
+// footage, falling at "ten seconds", then climbing the edit's line for "That's where I come in".
+// The labelled timeline at the bottom shows where you are.
 function initArgument() {
   const root = $('[data-arg]'); if (!root) return;
   const lines = $$('[data-arg-line]', root), dots = $$('[data-arg-dot]', root), head = $('[data-arg-head]', root);
-  const raws = $$('.arg__raw', root), cutLine = $('.arg__cut', root);
+  const raws = $$('.arg__raw', root), cutLine = $('.arg__cut', root), node = $('[data-arg-node]', root);
+  const lens = new Map();
+  const len = (el) => { if (!lens.has(el)) lens.set(el, el.getTotalLength()); return lens.get(el); };
   const clipWrap = $('[data-arg-clip-wrap]', root);
   if (clipWrap) {
     // hover enlarges it with a mouse (CSS); a tap does it on touch screens
@@ -207,12 +222,20 @@ function initArgument() {
     if (root._kick && lines[i]?.contains(clipWrap)) root._kick();
     dots.forEach((d, j) => { d.style.setProperty('--f', Math.min(1, Math.max(0, p * n - j)).toFixed(3)); d.classList.toggle('is-on', j === i); });
     if (head) head.style.left = `${(p * 100).toFixed(2)}%`;
-    // the usual curve draws itself, start to end, while the first lines are on screen; the
-    // edit's curve then grows up out of the drop, from the same point
-    const k = Math.min(1, p / 0.45);
-    const k2 = Math.min(1, Math.max(0, (p - 0.75) / 0.17));
-    raws.forEach((r, j) => { r.style.strokeDashoffset = (1 - Math.min(1, Math.max(0, k * 2 - j))).toFixed(4); });
-    if (cutLine) cutLine.style.strokeDashoffset = (1 - k2).toFixed(4);
+    // k: the dot rides the usual curve from 100% down to the drop (it reaches the drop during
+    // "ten seconds"). k2: from that same point it climbs the edit's curve, while the rest of the
+    // usual curve fades in behind it as the "without the edit" ghost.
+    const k = Math.min(1, p / 0.7);
+    const k2 = Math.min(1, Math.max(0, (p - 0.75) / 0.2));
+    // an undrawn line is hidden outright: its round cap would otherwise show as a stray dot
+    const draw = (el, f) => { if (!el) return; el.style.strokeDashoffset = (1 - f).toFixed(4); el.style.visibility = f > 0.001 ? '' : 'hidden'; };
+    draw(raws[0], k); draw(raws[1], k2); draw(cutLine, k2);
+    if (node && raws[0]) {
+      const path = k2 > 0 && cutLine ? cutLine : raws[0];
+      const pt = path.getPointAtLength((path === cutLine ? k2 : k) * len(path));
+      node.style.left = `${(pt.x / 10).toFixed(3)}%`; // viewBox is 1000 x 400
+      node.style.top = `${(pt.y / 4).toFixed(3)}%`;
+    }
     root.dataset.step = String(i);
   };
   const onScroll = () => {
@@ -553,7 +576,7 @@ function initReveals() {
 }
 
 /* ==================================================================== BOOT */
-$$('[data-pl]').forEach((el) => { initPlayer(el); if (el.hasAttribute('data-autoplay')) autoIO.observe(el); });
+$$('[data-pl]').forEach((el) => { initPlayer(el); if (el.hasAttribute('data-autoplay')) { warmIO.observe(el); autoIO.observe(el); } });
 initPlayhead();
 initHero();
 initArgument();

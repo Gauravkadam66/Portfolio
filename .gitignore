@@ -22,12 +22,6 @@ video_originals/
 # Full-size originals of photos/music (web versions live in public/assets)
 media_originals/
 
-# Ad-kit motion loops from client work: kept local until the client OK arrives
-# (see content/work/02-modular-ads.js → loopsCleared). Remove these lines once cleared.
-public/assets/cases/notes.*
-public/assets/cases/metrics.*
-public/assets/cases/balance.*
-
 # Local test data from the form and visit tracking (dev server only)
 leads.local.json
 events.local.json
