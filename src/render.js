@@ -157,8 +157,6 @@ export function renderHome({ site, faq, testimonials, work, library, dev }) {
       <p class="arg__y label"><span style="top:15%">100%</span><span style="top:52.5%">50%</span><span style="top:90%">0%</span></p>
       <p class="arg__x label">${['0:00', '0:05', '0:10', '0:15', '0:20', '0:25', '0:30'].map((x, i) => `<span style="left:${(i / 6) * 100}%"${x === '0:10' ? ' class="is-key"' : ''}>${x}</span>`).join('')}</p>
       <p class="arg__axis label">Audience retention</p>
-      <p class="arg__tag arg__tag--drop label">Most people leave here</p>
-      <p class="arg__tag arg__tag--cut label">With the edit</p>
     </div>
     <div class="arg__lines wrap">${argLines}</div>
     <div class="arg__tl wrap" aria-hidden="true">

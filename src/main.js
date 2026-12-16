@@ -238,10 +238,20 @@ function initArgument() {
     }
     root.dataset.step = String(i);
   };
+  let target = 0, shown = 0, raf = 0;
+  const tick = () => {
+    shown += (target - shown) * 0.07;
+    if (Math.abs(target - shown) < 0.0004) shown = target;
+    set(shown);
+    raf = shown === target ? 0 : requestAnimationFrame(tick);
+  };
   const onScroll = () => {
     if (!pinned) return;
     const r = root.getBoundingClientRect();
-    set(Math.min(0.999, Math.max(0, -r.top / (r.height - innerHeight))));
+    target = Math.min(0.999, Math.max(0, -r.top / (r.height - innerHeight)));
+    // jumped far (a link to #work, reload mid-page): go straight there instead of crawling
+    if (Math.abs(target - shown) > 0.5) shown = target;
+    if (!raf) raf = requestAnimationFrame(tick);
   };
   const apply = () => {
     pinned = wide();

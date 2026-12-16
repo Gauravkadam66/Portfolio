@@ -35,7 +35,7 @@ export default {
   argument: [
     { text: 'Your idea is good.' },
     { text: 'Your footage is fine.' },
-    { text: 'People still leave in {clip} ten seconds.', clip: '/assets/clips/argument_clip.mp4', poster: '/assets/clips/argument_clip.jpg' },
+    { text: 'People still leave in {clip} ten seconds?', clip: '/assets/clips/argument_clip.mp4', poster: '/assets/clips/argument_clip.jpg' },
     { text: 'That’s where I come in.' },
   ],
 
